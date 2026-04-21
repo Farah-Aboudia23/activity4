@@ -4,57 +4,196 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تحدي البرمجة: الحارس والنتيجة</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
-        body { font-family: 'Tajawal', sans-serif; background-color: #f0f4f8; color: #1e293b; overflow-x: hidden; }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            overflow-x: hidden;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 768px) { body { padding: 1rem; } }
+
+        .container {
+            max-width: 56rem;
+            width: 100%;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
         .step { display: none; }
         .step.active { display: block; animation: fadeIn 0.5s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        
-        .pitch { position: relative; height: 180px; background: #22c55e; border-radius: 15px; border: 3px solid #fff; overflow: hidden; }
-        .goal { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 40px; border: 3px solid white; border-top: 0; }
+
+        /* Headers */
+        .header-indigo-700 { background-color: #4338ca; padding: 2rem; color: white; text-align: center; }
+        .header-indigo-600 { background-color: #4f46e5; padding: 2rem; color: white; text-align: center; }
+        .header-yellow     { background-color: #eab308; padding: 1.5rem; color: white; text-align: center; }
+        .header-orange     { background-color: #f97316; padding: 1.5rem; color: white; text-align: center; }
+        .header-slate      { background-color: #1e293b; padding: 1.5rem; color: white; text-align: center; }
+
+        .header-indigo-700 h1,
+        .header-indigo-600 h1 { font-size: 1.875rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .header-yellow h2,
+        .header-orange h2,
+        .header-slate h2 { font-size: 1.5rem; font-weight: 700; }
+        .header-slate p { opacity: 0.8; margin-top: 0.25rem; }
+        .subtext { color: #c7d2fe; font-style: italic; }
+
+        /* Body areas */
+        .body-pad    { padding: 2.5rem; }
+        .body-pad-sm { padding: 2rem; text-align: center; }
+
+        /* Info card */
+        .info-card {
+            background: white;
+            border-right: 5px solid #4f46e5;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            margin-bottom: 2rem;
+        }
+        .info-card h2    { font-size: 1.25rem; font-weight: 700; color: #4338ca; margin-bottom: 1rem; }
+        .info-card p     { font-size: 1.125rem; line-height: 1.75; color: #334155; }
+        .info-card .hl   { font-weight: 700; color: #4f46e5; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 0.75rem; font-weight: 700; border: none; cursor: pointer; transition: background-color 0.2s, transform 0.1s; font-family: 'Tajawal', sans-serif; font-size: 1rem; }
+        .btn:active { transform: scale(0.97); }
+
+        .btn-indigo-lg { background-color: #4f46e5; color: white; padding: 1rem 4rem; border-radius: 9999px; font-size: 1.25rem; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+        .btn-indigo-lg:hover { background-color: #4338ca; }
+        .btn-indigo-md { background-color: #4f46e5; color: white; padding: 0.75rem 3rem; border-radius: 9999px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        .btn-indigo-md:hover { background-color: #4338ca; }
+        .btn-indigo-sm { background-color: #4f46e5; color: white; padding: 0.5rem 2rem; border-radius: 9999px; }
+        .btn-indigo-sm:hover { background-color: #4338ca; }
+        .btn-slate  { background-color: #1e293b; color: white; padding: 0.5rem 2.5rem; border-radius: 0.5rem; }
+        .btn-orange { background-color: #ea580c; color: white; padding: 0.75rem; border-radius: 0.75rem; width: 100%; justify-content: center; }
+        .btn-disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .flex-center { display: flex; justify-content: center; }
+
+        /* Step1 grid */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .card-yellow { background-color: #fefce8; padding: 1.5rem; border-radius: 1rem; border-top: 4px solid #facc15; }
+        .card-yellow h3 { font-weight: 700; color: #854d0e; margin-bottom: 0.5rem; }
+        .card-yellow p  { font-size: 0.875rem; }
+        .card-orange { background-color: #fff7ed; padding: 1.5rem; border-radius: 1rem; border-top: 4px solid #fb923c; }
+        .card-orange h3 { font-weight: 700; color: #9a3412; margin-bottom: 0.5rem; }
+        .card-orange p  { font-size: 0.875rem; }
+
+        /* Pitch */
+        .pitch-wrap { max-width: 28rem; margin: 0 auto 1.5rem; }
+        .pitch { position: relative; height: 180px; background: #22c55e; border-radius: 15px; border: 3px solid #fff; overflow: hidden; box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.2); }
+        .goal   { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 40px; border: 3px solid white; border-top: 0; }
         .keeper { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); transition: left 1s ease-in-out; }
-        .ball { position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; border: 2px solid #333; animation: ballMove 2s infinite; }
-        
+        .ball   { position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; border: 2px solid #333; animation: ballMove 2s infinite; }
         @keyframes ballMove {
-            0% { top: -20px; left: 30%; }
-            50% { top: 120px; left: 50%; }
+            0%   { top: -20px; left: 30%; }
+            50%  { top: 120px; left: 50%; }
             100% { top: -20px; left: 70%; }
         }
 
-        .drop-target { border: 2px dashed #cbd5e1; transition: all 0.3s; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 8px; padding: 12px; }
-        .drop-target.hover { border-color: #4f46e5; background-color: #eef2ff; scale: 1.02; }
-        .draggable-item { cursor: grab; transition: transform 0.2s, box-shadow 0.2s; user-select: none; }
+        .hint-yellow { background-color: #fefce8; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.5rem; font-size: 0.875rem; color: #854d0e; }
+
+        /* Score */
+        .score-box  { background-color: #f1f5f9; padding: 2rem; border-radius: 1rem; margin-bottom: 1.5rem; }
+        .score-num  { font-size: 2.25rem; font-weight: 700; color: #ea580c; animation: bounce 1s infinite; }
+        @keyframes bounce { 0%,100%{transform:translateY(-10%)} 50%{transform:none} }
+        .score-desc { color: #334155; margin-bottom: 1.5rem; }
+
+        /* Drag-drop */
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
+
+        .tasks-pool {
+            background-color: #f8fafc;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 2px solid #e2e8f0;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .pool-label { font-size: 0.75rem; font-weight: 700; color: #94a3b8; display: block; margin-bottom: 0.5rem; text-transform: uppercase; }
+
+        .drop-target {
+            border: 2px dashed #cbd5e1;
+            transition: all 0.3s;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 1rem;
+        }
+        .drop-target.bg-yellow { background-color: #fefce8; border-color: #fde68a; }
+        .drop-target.bg-orange { background-color: #fff7ed; border-color: #fed7aa; }
+        .drop-target.hover     { border-color: #4f46e5; background-color: #eef2ff; scale: 1.02; }
+
+        .zone-label-yellow { font-size: 0.75rem; font-weight: 700; color: #ca8a04; margin-bottom: 0.5rem; }
+        .zone-label-orange { font-size: 0.75rem; font-weight: 700; color: #ea580c; margin-bottom: 0.5rem; }
+
+        .draggable-item { cursor: grab; transition: transform 0.2s, box-shadow 0.2s; user-select: none; border-radius: 0.5rem; font-weight: 700; font-size: 0.75rem; padding: 0.75rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
         .draggable-item:active { cursor: grabbing; }
         .draggable-item.in-zone { font-size: 0.8rem; padding: 8px; width: 100%; }
-        
-        .info-card { background: white; border-right: 5px solid #4f46e5; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        .task-yellow { background-color: #fef9c3; border: 1px solid #fde68a; }
+        .task-orange { background-color: #ffedd5; border: 1px solid #fdba74; }
+
+        /* Feedback */
+        .feedback         { margin-top: 1.5rem; padding: 1rem; border-radius: 0.75rem; text-align: center; font-weight: 700; }
+        .feedback.success { background-color: #dcfce7; color: #15803d; }
+        .feedback.error   { background-color: #fee2e2; color: #b91c1c; }
+        .hidden           { display: none !important; }
+        .check-wrap       { margin-top: 1.5rem; text-align: center; }
+
+        /* Step5 */
+        .finish-wrap      { padding: 3rem; text-align: center; }
+        .finish-wrap .trophy { font-size: 4.5rem; margin-bottom: 1.5rem; }
+        .finish-wrap h2   { font-size: 1.875rem; font-weight: 700; color: #4338ca; margin-bottom: 1rem; }
+        .finish-wrap p    { color: #475569; margin-bottom: 2rem; }
     </style>
 </head>
-<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+<body>
 
-    <div class="max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+    <div class="container">
         
         <!-- المرحلة 0: تعريف الدالة (التعلم الذاتي) -->
         <div id="step0" class="step active">
-            <div class="bg-indigo-700 p-8 text-white text-center">
-                <h1 class="text-3xl font-bold mb-2">مرحباً بكِ في عالم Alice 👩‍💻</h1>
-                <p class="text-indigo-100">رحلة التعلم الذاتي: اكتشاف الدوال</p>
+            <div class="header-indigo-700">
+                <h1>مرحباً بكِ في عالم Alice 👩‍💻</h1>
+                <p class="subtext">رحلة التعلم الذاتي: اكتشاف الدوال</p>
             </div>
-            <div class="p-10">
-                <div class="info-card mb-8">
-                    <h2 class="text-xl font-bold text-indigo-700 mb-4">ما هي الدالة (Method)؟</h2>
-                    <p class="text-lg leading-relaxed text-slate-700">
-                        هي عبارة عن <span class="font-bold text-indigo-600">مجموعة من الإجراءات</span> التي يتعين القيام بها بواسطة كائنات داخل عالم Alice. 
+            <div class="body-pad">
+                <div class="info-card">
+                    <h2>ما هي الدالة (Method)؟</h2>
+                    <p>
+                        هي عبارة عن <span class="hl">مجموعة من الإجراءات</span> التي يتعين القيام بها بواسطة كائنات داخل عالم Alice. 
                         <br><br>
                         تذكري دائماً: الكود لا يتحرك بمفرده، بل يحتاج إلى "دالة" تخبره ماذا يفعل!
                     </p>
                 </div>
-                <div class="flex justify-center">
-                    <button onclick="goToStep(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-16 py-4 rounded-full font-bold text-xl shadow-lg transition-all flex items-center gap-3">
-                        فهمت، لنبدأ التحدي! <i class="fas fa-arrow-left"></i>
+                <div class="flex-center">
+                    <button onclick="goToStep(1)" class="btn btn-indigo-lg">
+                        فهمت، لنبدأ التحدي! 
                     </button>
                 </div>
             </div>
@@ -62,111 +201,115 @@
 
         <!-- المرحلة 1: التخطيط البرمجي -->
         <div id="step1" class="step">
-            <div class="bg-indigo-600 p-8 text-white text-center">
-                <h1 class="text-3xl font-bold mb-2">⚽ محرك اللعبة: الحارس والنتيجة</h1>
-                <p class="text-indigo-100 italic">حان الوقت لبرمجة القواعد الأساسية للمباراة</p>
+            <div class="header-indigo-600">
+                <h1>⚽ محرك اللعبة: الحارس والنتيجة</h1>
+                <p class="subtext">حان الوقت لبرمجة القواعد الأساسية للمباراة</p>
             </div>
-            <div class="p-8 text-center">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                    <div class="bg-yellow-50 p-6 rounded-2xl border-t-4 border-yellow-400">
-                        <h3 class="font-bold text-yellow-800 mb-2">مهمة الحارس 🧤 (دالة كائن)</h3>
-                        <p class="text-sm">التحرك يميناً ويساراً لصد الكرات. هذه دالة مرتبطة بكائن محدد.</p>
+            <div class="body-pad-sm">
+                <div class="grid-2">
+                    <div class="card-yellow">
+                        <h3>مهمة الحارس 🧤 (دالة كائن)</h3>
+                        <p>التحرك يميناً ويساراً لصد الكرات. هذه دالة مرتبطة بكائن محدد.</p>
                     </div>
-                    <div class="bg-orange-50 p-6 rounded-2xl border-t-4 border-orange-400">
-                        <h3 class="font-bold text-orange-800 mb-2">مهمة العالم 🌍 (دالة عالم)</h3>
-                        <p class="text-sm">تحديث النتيجة العامة. هذه دالة تشمل العالم بأكمله.</p>
+                    <div class="card-orange">
+                        <h3>مهمة العالم 🌍 (دالة عالم)</h3>
+                        <p>تحديث النتيجة العامة. هذه دالة تشمل العالم بأكمله.</p>
                     </div>
                 </div>
-                <button onclick="goToStep(2)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-12 py-3 rounded-full font-bold shadow-lg transition-all">التالي: شاهد الفرق 🧐</button>
+                <button onclick="goToStep(2)" class="btn btn-indigo-md">التالي: شاهد الفرق 🧐</button>
             </div>
         </div>
 
         <!-- المرحلة 2: برمجة حركة الحارس -->
         <div id="step2" class="step">
-            <div class="bg-yellow-500 p-6 text-white text-center">
-                <h2 class="text-2xl font-bold">الحارس يتحرك! (دالة كائن)</h2>
+            <div class="header-yellow">
+                <h2>الحارس يتحرك! (دالة كائن)</h2>
             </div>
-            <div class="p-8 text-center">
-                <div class="max-w-md mx-auto pitch mb-6 shadow-inner">
-                    <div class="goal"></div><div class="ball"></div>
-                    <div id="keeper-visual" class="keeper">
-                        <svg width="50" height="60" viewBox="0 0 50 60">
-                            <rect x="15" y="25" width="20" height="25" fill="#1e293b" rx="5" />
-                            <circle cx="25" cy="15" r="10" fill="#ffdbac" />
-                            <path d="M10 30 Q 5 20 10 10" stroke="#ffdbac" stroke-width="4" fill="none" />
-                            <path d="M40 30 Q 45 20 40 10" stroke="#ffdbac" stroke-width="4" fill="none" />
-                            <circle cx="10" cy="10" r="4" fill="orange" />
-                            <circle cx="40" cy="10" r="4" fill="orange" />
-                        </svg>
+            <div class="body-pad-sm">
+                <div class="pitch-wrap">
+                    <div class="pitch">
+                        <div class="goal"></div>
+                        <div class="ball"></div>
+                        <div id="keeper-visual" class="keeper">
+                            <svg width="50" height="60" viewBox="0 0 50 60">
+                                <rect x="15" y="25" width="20" height="25" fill="#1e293b" rx="5" />
+                                <circle cx="25" cy="15" r="10" fill="#ffdbac" />
+                                <path d="M10 30 Q 5 20 10 10" stroke="#ffdbac" stroke-width="4" fill="none" />
+                                <path d="M40 30 Q 45 20 40 10" stroke="#ffdbac" stroke-width="4" fill="none" />
+                                <circle cx="10" cy="10" r="4" fill="orange" />
+                                <circle cx="40" cy="10" r="4" fill="orange" />
+                            </svg>
+                        </div>
                     </div>
                 </div>
-                <div class="bg-yellow-50 p-4 rounded-xl mb-6 text-sm text-yellow-800">
+                <div class="hint-yellow">
                     هذه دالة تسمى <b>Move</b>. لأن الحارس هو من يقوم بالفعل، نسميها "دالة كائن".
                 </div>
-                <button onclick="goToStep(3)" class="bg-slate-800 text-white px-10 py-2 rounded-lg font-bold">ماذا عن النتيجة؟</button>
+                <button onclick="goToStep(3)" class="btn btn-slate">ماذا عن النتيجة؟</button>
             </div>
         </div>
 
         <!-- المرحلة 3: برمجة لوحة النتيجة -->
         <div id="step3" class="step">
-            <div class="bg-orange-500 p-6 text-white text-center">
-                <h2 class="text-2xl font-bold">نظام النقاط (دالة عالم)</h2>
+            <div class="header-orange">
+                <h2>نظام النقاط (دالة عالم)</h2>
             </div>
-            <div class="p-8 text-center">
-                <div class="bg-slate-100 p-8 rounded-2xl mb-6">
-                    <div class="text-4xl font-bold text-orange-600 animate-bounce">SCORE: 12</div>
+            <div class="body-pad-sm">
+                <div class="score-box">
+                    <div class="score-num">SCORE: 12</div>
                 </div>
-                <p class="text-slate-700 mb-6">النتيجة تنسق بين الحارس والكرة والنص، لذا نبرمجها كـ <b>World Method</b>.</p>
-                <button onclick="goToStep(4)" class="w-full bg-orange-600 text-white py-3 rounded-xl font-bold">اختبري نفسكِ الآن! ⚽</button>
+                <p class="score-desc">النتيجة تنسق بين الحارس والكرة والنص، لذا نبرمجها كـ <b>World Method</b>.</p>
+                <button onclick="goToStep(4)" class="btn btn-orange">اختبري نفسكِ الآن! ⚽</button>
             </div>
         </div>
 
         <!-- المرحلة 4: اختبار التمييز -->
         <div id="step4" class="step">
-            <div class="bg-slate-800 p-6 text-white text-center">
-                <h2 class="text-2xl font-bold">💡 تصنيف الدوال</h2>
-                <p class="opacity-80">اسحبي المهام لمكانها. يمكنك التغيير إذا أخطأتِ!</p>
+            <div class="header-slate">
+                <h2>💡 تصنيف الدوال</h2>
+                <p>اسحبي المهام لمكانها. يمكنك التغيير إذا أخطأتِ!</p>
             </div>
-            <div class="p-8">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="body-pad-sm">
+                <div class="grid-3">
                     <!-- Tasks Pool -->
-                    <div id="tasks-pool" ondrop="dropToPool(event)" ondragover="allowDrop(event)" class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 min-h-[220px] flex flex-col gap-3">
-                        <span class="text-xs font-bold text-slate-400 block mb-2 uppercase">مخزن المهام</span>
-                        <div draggable="true" ondragstart="drag(event)" id="task1" data-type="character" class="draggable-item p-3 bg-yellow-100 border border-yellow-300 rounded-lg font-bold text-xs shadow-sm">🧤 تحريك الحارس يميناً</div>
-                        <div draggable="true" ondragstart="drag(event)" id="task2" data-type="world" class="draggable-item p-3 bg-orange-100 border border-orange-300 rounded-lg font-bold text-xs shadow-sm">📝 تحديث النتيجة</div>
-                        <div draggable="true" ondragstart="drag(event)" id="task3" data-type="world" class="draggable-item p-3 bg-orange-100 border border-orange-300 rounded-lg font-bold text-xs shadow-sm">🌌 تغيير لون السماء</div>
-                        <div draggable="true" ondragstart="drag(event)" id="task4" data-type="character" class="draggable-item p-3 bg-yellow-100 border border-yellow-300 rounded-lg font-bold text-xs shadow-sm">👐 انحناء الكائن لأسفل</div>
+                    <div id="tasks-pool" ondrop="dropToPool(event)" ondragover="allowDrop(event)" class="tasks-pool">
+                        <span class="pool-label">مخزن المهام</span>
+                        <div draggable="true" ondragstart="drag(event)" id="task1" data-type="character" class="draggable-item task-yellow">🧤 تحريك الحارس يميناً</div>
+                        <div draggable="true" ondragstart="drag(event)" id="task2" data-type="world"     class="draggable-item task-orange">📝 تحديث النتيجة</div>
+                        <div draggable="true" ondragstart="drag(event)" id="task3" data-type="world"     class="draggable-item task-orange">🌌 تغيير لون السماء</div>
+                        <div draggable="true" ondragstart="drag(event)" id="task4" data-type="character" class="draggable-item task-yellow">👐 انحناء الكائن لأسفل</div>
                     </div>
 
                     <!-- Drop Zones -->
-                    <div id="char-zone" ondrop="drop(event, 'character')" ondragover="allowDrop(event)" ondragleave="leave(event)" class="drop-target rounded-2xl bg-yellow-50 border-yellow-200">
-                        <span class="text-xs font-bold text-yellow-600 mb-2">دوال الكائن (Character)</span>
+                    <div id="char-zone" ondrop="drop(event,'character')" ondragover="allowDrop(event)" ondragleave="leave(event)" class="drop-target bg-yellow">
+                        <span class="zone-label-yellow">دوال الكائن (Character)</span>
                     </div>
 
-                    <div id="world-zone" ondrop="drop(event, 'world')" ondragover="allowDrop(event)" ondragleave="leave(event)" class="drop-target rounded-2xl bg-orange-50 border-orange-200">
-                        <span class="text-xs font-bold text-orange-600 mb-2">دوال العالم (World)</span>
+                    <div id="world-zone" ondrop="drop(event,'world')" ondragover="allowDrop(event)" ondragleave="leave(event)" class="drop-target bg-orange">
+                        <span class="zone-label-orange">دوال العالم (World)</span>
                     </div>
                 </div>
 
-                <div id="feedback" class="mt-6 p-4 rounded-xl text-center font-bold hidden"></div>
-                
-                <div class="mt-6 text-center">
-                    <button id="finish-btn" onclick="checkWin()" class="bg-indigo-600 text-white px-8 py-2 rounded-full font-bold opacity-50 cursor-not-allowed" disabled>تحقق من إجابتي ✔️</button>
+                <div id="feedback" class="feedback hidden"></div>
+
+                <div class="check-wrap">
+                    <button id="finish-btn" onclick="checkWin()" class="btn btn-indigo-sm btn-disabled" disabled>تحقق من إجابتي ✔️</button>
                 </div>
             </div>
         </div>
 
         <!-- المرحلة 5: النهاية -->
-        <div id="step5" class="step p-12 text-center">
-            <div class="text-7xl mb-6">🏅</div>
-            <h2 class="text-3xl font-bold text-indigo-700 mb-4">رائعة جداً!</h2>
-            <p class="text-slate-600 mb-8">لقد تعلمتِ اليوم تعريف الدالة وكيفية تصنيفها في Alice.</p>
-            <button onclick="location.reload()" class="bg-indigo-600 text-white px-10 py-3 rounded-full font-bold">العودة للبداية</button>
+        <div id="step5" class="step">
+            <div class="finish-wrap">
+                <div class="trophy">🏅</div>
+                <h2>رائعة جداً!</h2>
+                <p>لقد تعلمتِ اليوم تعريف الدالة وكيفية تصنيفها في Alice.</p>
+                <button onclick="location.reload()" class="btn btn-indigo-sm">العودة للبداية</button>
+            </div>
         </div>
     </div>
 
     <script>
-        // تحريك الحارس في الخلفية
         setInterval(() => {
             const keeper = document.getElementById('keeper-visual');
             if (keeper) {
@@ -187,82 +330,55 @@
             }
         }
 
-        function leave(ev) {
-            ev.currentTarget.classList.remove('hover');
-        }
+        function leave(ev) { ev.currentTarget.classList.remove('hover'); }
 
-        function drag(ev) {
-            ev.dataTransfer.setData("text", ev.target.id);
-        }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
 
         function drop(ev, zoneType) {
             ev.preventDefault();
             const zone = ev.currentTarget;
             zone.classList.remove('hover');
-            
-            const id = ev.dataTransfer.getData("text");
-            const element = document.getElementById(id);
-            
-            zone.appendChild(element);
-            element.classList.add('in-zone');
-            
+            const el = document.getElementById(ev.dataTransfer.getData("text"));
+            zone.appendChild(el);
+            el.classList.add('in-zone');
             updateFinishButton();
             hideFeedback();
         }
 
         function dropToPool(ev) {
             ev.preventDefault();
-            const id = ev.dataTransfer.getData("text");
-            const element = document.getElementById(id);
-            const pool = document.getElementById('tasks-pool');
-            
-            pool.appendChild(element);
-            element.classList.remove('in-zone');
-            
+            const el = document.getElementById(ev.dataTransfer.getData("text"));
+            document.getElementById('tasks-pool').appendChild(el);
+            el.classList.remove('in-zone');
             updateFinishButton();
             hideFeedback();
         }
 
         function updateFinishButton() {
-            const poolCount = document.getElementById('tasks-pool').querySelectorAll('.draggable-item').length;
+            const empty = document.getElementById('tasks-pool').querySelectorAll('.draggable-item').length === 0;
             const btn = document.getElementById('finish-btn');
-            if (poolCount === 0) {
-                btn.disabled = false;
-                btn.classList.remove('opacity-50', 'cursor-not-allowed');
-            } else {
-                btn.disabled = true;
-                btn.classList.add('opacity-50', 'cursor-not-allowed');
-            }
+            btn.disabled = !empty;
+            btn.classList.toggle('btn-disabled', !empty);
         }
 
-        function hideFeedback() {
-            document.getElementById('feedback').classList.add('hidden');
-        }
+        function hideFeedback() { document.getElementById('feedback').classList.add('hidden'); }
 
         function checkWin() {
-            const charItems = document.getElementById('char-zone').querySelectorAll('.draggable-item');
+            const charItems  = document.getElementById('char-zone').querySelectorAll('.draggable-item');
             const worldItems = document.getElementById('world-zone').querySelectorAll('.draggable-item');
-            const feedback = document.getElementById('feedback');
-            
+            const feedback   = document.getElementById('feedback');
             let errors = 0;
-            
-            charItems.forEach(item => {
-                if (item.getAttribute('data-type') !== 'character') errors++;
-            });
-            
-            worldItems.forEach(item => {
-                if (item.getAttribute('data-type') !== 'world') errors++;
-            });
+            charItems.forEach(i  => { if (i.getAttribute('data-type') !== 'character') errors++; });
+            worldItems.forEach(i => { if (i.getAttribute('data-type') !== 'world')     errors++; });
 
+            feedback.classList.remove('hidden');
             if (errors === 0) {
                 feedback.innerText = "🎉 مذهل! أنتِ الآن تدركين الفرق بين الدوال جيداً.";
-                feedback.className = "mt-6 p-4 rounded-xl text-center font-bold bg-green-100 text-green-700";
-                feedback.classList.remove('hidden');
+                feedback.className = "feedback success";
                 setTimeout(() => goToStep(5), 2000);
             } else {
                 feedback.innerText = "❌ يبدو أن هناك دالة في مكان غير مناسب، حاولي تغيير تصنيفها!";
-                feedback.className = "mt-6 p-4 rounded-xl text-center font-bold bg-red-100 text-red-700";
-                feedback.classList.remove('hidden');
+                feedback.className = "feedback error";
             }
         }
     </script>
